@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GB Carbon Intensity - Live Dashboard</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #0b1220; color: #e8eef7; }
+  main { max-width: 880px; margin: 0 auto; padding: 32px 20px; }
+  h1 { font-size: 28px; margin-bottom: 4px; }
+  .sub { color: #9fb3c8; margin-bottom: 24px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+  .card { background: #131e33; border: 1px solid #22345a; border-radius: 14px; padding: 18px; }
+  .card .label { color: #9fb3c8; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+  .card .value { font-size: 34px; font-weight: 700; margin-top: 6px; }
+  .bar-row { display: grid; grid-template-columns: 110px 1fr 60px; gap: 10px; align-items: center; margin: 8px 0; }
+  .bar { height: 14px; background: #22345a; border-radius: 7px; overflow: hidden; }
+  .bar > div { height: 100%; background: #35c48d; }
+  button { background: #35c48d; color: #06281a; border: 0; border-radius: 10px; padding: 10px 18px; font-weight: 700; cursor: pointer; }
+  .error { color: #ff9a9a; }
+  footer { color: #9fb3c8; margin-top: 28px; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>GB Carbon Intensity</h1>
+  <p class="sub">Live from the Carbon Intensity API. No stored or sample data.</p>
+  <div class="cards">
+    <div class="card"><div class="label">Actual gCO2/kWh</div><div class="value" id="actual">-</div></div>
+    <div class="card"><div class="label">Forecast</div><div class="value" id="forecast">-</div></div>
+    <div class="card"><div class="label">Index</div><div class="value" id="index">-</div></div>
+    <div class="card"><div class="label">Renewable share</div><div class="value" id="renewable">-</div></div>
+  </div>
+  <h2>Generation mix</h2>
+  <div id="mix"></div>
+  <p><button id="refresh">Refresh live data</button></p>
+  <p id="status" class="sub"></p>
+  <footer>Source: api.carbonintensity.org.uk - fetched in your browser at view time.</footer>
+</main>
+<script>
+async function load() {
+  const status = document.getElementById('status');
+  status.textContent = 'Fetching live data...'; status.className = 'sub';
+  try {
+    const [i, g] = await Promise.all([
+      fetch('https://api.carbonintensity.org.uk/intensity').then(r => { if (!r.ok) throw new Error('intensity ' + r.status); return r.json(); }),
+      fetch('https://api.carbonintensity.org.uk/generation').then(r => { if (!r.ok) throw new Error('generation ' + r.status); return r.json(); })
+    ]);
+    const row = i.data[0];
+    document.getElementById('actual').textContent = row.intensity.actual ?? 'pending';
+    document.getElementById('forecast').textContent = row.intensity.forecast;
+    document.getElementById('index').textContent = row.intensity.index;
+    const mix = g.data.generationmix.slice().sort((a, b) => b.perc - a.perc);
+    const renewable = mix.filter(m => ['wind','solar','hydro','biomass'].includes(m.fuel))
+                         .reduce((s, m) => s + m.perc, 0);
+    document.getElementById('renewable').textContent = renewable.toFixed(1) + '%';
+    document.getElementById('mix').innerHTML = mix.map(m =>
+      '<div class="bar-row"><span>' + m.fuel + '</span><div class="bar"><div style="width:' +
+      m.perc + '%"></div></div><span>' + m.perc.toFixed(1) + '%</span></div>').join('');
+    status.textContent = 'Period ' + row.from + ' to ' + row.to + ' - retrieved ' + new Date().toISOString();
+  } catch (e) {
+    status.textContent = 'Live fetch failed: ' + e.message + '. No fallback data shown.';
+    status.className = 'error';
+  }
+}
+document.getElementById('refresh').addEventListener('click', load);
+load();
+</script>
+</body>
+</html>

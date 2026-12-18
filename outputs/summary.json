@@ -1,0 +1,52 @@
+{
+  "sources": [
+    "https://api.carbonintensity.org.uk/intensity",
+    "https://api.carbonintensity.org.uk/generation"
+  ],
+  "retrieved_at_utc": "2026-12-18T17:49:13.405288+00:00",
+  "period_from": "2026-12-18T17:00Z",
+  "period_to": "2026-12-18T17:30Z",
+  "forecast_gco2_kwh": 99,
+  "actual_gco2_kwh": 124,
+  "index": "moderate",
+  "forecast_error_gco2_kwh": 25,
+  "renewable_share_percent": 66.5,
+  "generation_mix": [
+    {
+      "fuel": "wind",
+      "perc": 60
+    },
+    {
+      "fuel": "gas",
+      "perc": 19.1
+    },
+    {
+      "fuel": "nuclear",
+      "perc": 13.2
+    },
+    {
+      "fuel": "biomass",
+      "perc": 6.5
+    },
+    {
+      "fuel": "imports",
+      "perc": 1.2
+    },
+    {
+      "fuel": "coal",
+      "perc": 0
+    },
+    {
+      "fuel": "other",
+      "perc": 0
+    },
+    {
+      "fuel": "hydro",
+      "perc": 0
+    },
+    {
+      "fuel": "solar",
+      "perc": 0
+    }
+  ]
+}
